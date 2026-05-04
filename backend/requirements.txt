@@ -1,0 +1,16 @@
+# Smart Academic Assistant - Dependencies
+# Install dengan: pip install -r requirements.txt
+
+# Web Framework
+flask==3.0.0
+flask-cors==4.0.0
+
+# Groq API (GRATIS!)
+groq==0.9.0
+
+# Pemrosesan Dokumen
+PyPDF2==3.0.1          # Ekstraksi teks dari PDF
+python-pptx==1.0.2     # Ekstraksi teks dari PowerPoint
+
+# Utilitas
+python-dotenv==1.0.0   # Membaca .env file

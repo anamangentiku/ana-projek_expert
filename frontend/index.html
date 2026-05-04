@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KampusMate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #faf8f4;
+      --cream:     #f5f0e8;
+      --cream2:    #ede6d6;
+      --surface:   #ffffff;
+      --border:    #e8e0d0;
+      --border2:   #d4c9b4;
+      --accent:    #8b6914;
+      --accent2:   #a67c1f;
+      --accentBg:  rgba(139,105,20,0.08);
+      --accentBg2: rgba(139,105,20,0.14);
+      --brown:     #5c3d11;
+      --red:       #c0392b;
+      --teal:      #2d6a4f;
+      --text:      #2c1f0e;
+      --text2:     #4a3520;
+      --muted:     #9a8570;
+      --radius:    12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(139,105,20,0.04) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(139,105,20,0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 12px rgba(139,105,20,0.06);
+    }
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 2px 10px rgba(139,105,20,0.25);
+    }
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.35rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--brown);
+    }
+    header h1 span { color: var(--accent); }
+    .header-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    .header-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 5px rgba(45,106,79,0.4);
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── Layout ── */
+    .main-layout {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 71px);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 300px;
+      min-width: 260px;
+      background: var(--cream);
+      border-right: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-section {
+      padding: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-label {
+      font-size: 0.67rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .upload-zone {
+      border: 1.5px dashed var(--border2);
+      border-radius: var(--radius);
+      padding: 22px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      background: var(--surface);
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accentBg);
+      box-shadow: 0 0 16px rgba(139,105,20,0.08);
+    }
+    .upload-zone input { display: none; }
+    .upload-icon { font-size: 26px; margin-bottom: 8px; }
+    .upload-zone p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+    .upload-zone strong { color: var(--text2); font-weight: 600; }
+    .upload-formats {
+      margin-top: 10px;
+      display: flex; gap: 5px; justify-content: center; flex-wrap: wrap;
+    }
+    .fmt-badge {
+      background: var(--accentBg);
+      border: 1px solid rgba(139,105,20,0.2);
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 0.67rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .upload-progress { display: none; margin-top: 12px; }
+    .progress-bar-outer {
+      background: var(--border);
+      border-radius: 4px;
+      height: 3px;
+      overflow: hidden;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    .doc-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+    .doc-list::-webkit-scrollbar { width: 3px; }
+    .doc-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+    .doc-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .doc-item:hover { border-color: var(--border2); box-shadow: 0 2px 8px rgba(139,105,20,0.06); }
+    .doc-item.selected {
+      border-color: var(--accent);
+      background: var(--accentBg);
+      box-shadow: 0 2px 12px rgba(139,105,20,0.1);
+    }
+    .doc-checkbox {
+      width: 17px; height: 17px;
+      border: 1.5px solid var(--border2);
+      border-radius: 4px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      font-size: 10px;
+      pointer-events: none;
+    }
+    .doc-item.selected .doc-checkbox {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      font-weight: 700;
+    }
+    .doc-icon { font-size: 20px; flex-shrink: 0; pointer-events: none; }
+    .doc-info { flex: 1; min-width: 0; pointer-events: none; }
+    .doc-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: var(--text2);
+    }
+    .doc-meta { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .doc-del {
+      background: none; border: none;
+      color: var(--muted); cursor: pointer;
+      font-size: 13px; padding: 4px 6px;
+      border-radius: 4px; flex-shrink: 0;
+      transition: all 0.15s;
+      position: relative; z-index: 2;
+    }
+    .doc-del:hover { color: var(--red); background: rgba(192,57,43,0.08); }
+
+    .empty-docs {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 0.83rem;
+      line-height: 1.6;
+    }
+
+    /* ── Main Content ── */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1.5px solid var(--border);
+      background: var(--surface);
+      padding: 0 24px;
+      box-shadow: 0 1px 6px rgba(139,105,20,0.04);
+    }
+    .tab-btn {
+      background: none; border: none;
+      padding: 15px 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1.5px;
+      transition: all 0.2s;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .tab-btn:hover { color: var(--text2); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .tab-panel { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+    .tab-panel.active { display: flex; }
+
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .chat-container::-webkit-scrollbar { width: 3px; }
+    .chat-container::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+    .message {
+      display: flex;
+      gap: 11px;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .message.user { flex-direction: row-reverse; }
+    .msg-avatar {
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .message.user .msg-avatar {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 2px 8px rgba(139,105,20,0.25);
+    }
+    .message.ai .msg-avatar {
+      background: var(--cream2);
+      border: 1px solid var(--border);
+    }
+    .msg-bubble {
+      max-width: 72%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      box-shadow: 0 1px 6px rgba(139,105,20,0.05);
+    }
+    .message.user .msg-bubble {
+      background: var(--accentBg2);
+      border-color: rgba(139,105,20,0.2);
+    }
+    .message.ai .msg-bubble {
+      border-left: 2px solid var(--accent);
+    }
+    .msg-sources {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+    .msg-sources span { color: var(--accent); font-weight: 600; }
+
+    .typing-indicator { display: flex; gap: 5px; align-items: center; padding: 2px 0; }
+    .typing-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-7px); }
+    }
+
+    .welcome-msg { text-align: center; padding: 52px 24px; color: var(--muted); }
+    .welcome-icon { font-size: 52px; margin-bottom: 18px; }
+    .welcome-msg h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--brown);
+      margin-bottom: 8px;
+    }
+    .welcome-msg p { font-size: 0.86rem; line-height: 1.65; max-width: 400px; margin: 0 auto; }
+    .example-questions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
+    .example-q {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 8px 15px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--muted);
+    }
+    .example-q:hover { border-color: var(--accent); color: var(--accent); background: var(--accentBg); }
+
+    .chat-input-area {
+      padding: 14px 24px 18px;
+      background: var(--surface);
+      border-top: 1.5px solid var(--border);
+      box-shadow: 0 -1px 10px rgba(139,105,20,0.05);
+    }
+    .input-wrapper { display: flex; gap: 9px; align-items: flex-end; }
+    .chat-input {
+      flex: 1;
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      resize: none;
+      min-height: 48px;
+      max-height: 120px;
+      overflow-y: auto;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,105,20,0.08); }
+    .chat-input::placeholder { color: var(--muted); }
+    .send-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 11px;
+      padding: 12px 17px;
+      color: white;
+      font-size: 17px;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      box-shadow: 0 2px 12px rgba(139,105,20,0.3);
+    }
+    .send-btn:hover { opacity: 0.88; transform: scale(1.04); box-shadow: 0 4px 16px rgba(139,105,20,0.4); }
+    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+    .input-hint { font-size: 0.7rem; color: var(--muted); margin-top: 7px; }
+
+    /* ── Summary Panel ── */
+    .summary-panel { padding: 26px; flex: 1; overflow-y: auto; }
+    .summary-panel::-webkit-scrollbar { width: 3px; }
+    .summary-panel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+    .summary-config {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 8px rgba(139,105,20,0.05);
+    }
+    .config-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1rem;
+      font-weight: 400;
+      margin-bottom: 16px;
+      color: var(--brown);
+    }
+    .style-selector { display: flex; gap: 9px; margin-bottom: 16px; }
+    .style-btn {
+      flex: 1;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .style-btn:hover { border-color: var(--border2); }
+    .style-btn.active { border-color: var(--accent); background: var(--accentBg); }
+    .style-btn .s-icon { font-size: 20px; margin-bottom: 5px; }
+    .style-btn .s-label { font-size: 0.76rem; font-weight: 600; color: var(--text2); }
+    .style-btn .s-desc { font-size: 0.67rem; color: var(--muted); }
+
+    .doc-selector-sum {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .ds-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
+    .doc-select-list { display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto; }
+    .doc-sel-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.81rem;
+      transition: background 0.15s;
+      color: var(--text2);
+    }
+    .doc-sel-item:hover { background: var(--accentBg); }
+    .doc-sel-item input[type=radio] { accent-color: var(--accent); }
+
+    .sum-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: var(--radius);
+      padding: 13px;
+      color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 2px 12px rgba(139,105,20,0.25);
+    }
+    .sum-btn:hover { opacity: 0.88; box-shadow: 0 4px 18px rgba(139,105,20,0.35); }
+    .sum-btn:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+
+    .summary-result {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 1px 8px rgba(139,105,20,0.05);
+    }
+    .sum-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sum-header h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--brown);
+    }
+    .sum-badge {
+      background: var(--accentBg);
+      color: var(--accent);
+      border: 1px solid rgba(139,105,20,0.2);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-left: auto;
+    }
+    .sum-body { font-size: 0.88rem; line-height: 1.75; white-space: pre-wrap; color: var(--text2); }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 17px;
+      font-size: 0.85rem;
+      box-shadow: 0 8px 32px rgba(139,105,20,0.15);
+      z-index: 999;
+      animation: slideUp 0.3s ease;
+      max-width: 300px;
+      display: flex; align-items: center; gap: 10px;
+      color: var(--text2);
+    }
+    .toast.success { border-left: 3px solid var(--teal); }
+    .toast.error   { border-left: 3px solid var(--red); }
+    .toast.info    { border-left: 3px solid var(--accent); }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .msg-bubble strong { color: var(--brown); font-weight: 700; }
+    .msg-bubble em { color: var(--accent2); font-style: italic; }
+    .sum-body strong { color: var(--brown); font-weight: 700; }
+
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 7px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">📚</div>
+  <h1>Kampus<span>Mate</span></h1>
+  <div class="header-sub">
+    <div class="header-dot"></div>
+    Groq AI · RAG System
+  </div>
+</header>
+
+<div class="main-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Upload Materi</div>
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept=".pdf,.pptx,.ppt,.txt,.md" multiple>
+        <div class="upload-icon">📂</div>
+        <p><strong>Klik atau seret file</strong><br>untuk mengupload</p>
+        <div class="upload-formats">
+          <span class="fmt-badge">PDF</span>
+          <span class="fmt-badge">PPTX</span>
+          <span class="fmt-badge">TXT</span>
+        </div>
+      </div>
+      <div class="upload-progress" id="uploadProgress">
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px" id="uploadStatus">Mengupload...</div>
+        <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar"></div></div>
+      </div>
+    </div>
+
+    <div class="sidebar-section" style="border-bottom:none;padding-bottom:4px">
+      <div class="sidebar-label" style="display:flex;align-items:center;justify-content:space-between">
+        <span>Dokumen <span id="docCountBadge" style="background:var(--accentBg);border:1px solid rgba(139,105,20,0.2);border-radius:4px;padding:1px 7px;font-size:0.67rem;color:var(--accent)">0</span></span>
+        <button onclick="selectAllDocs()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.7rem;font-family:inherit;font-weight:500">Pilih Semua</button>
+      </div>
+    </div>
+    <div class="doc-list" id="docList">
+      <div class="empty-docs">
+        <div style="font-size:30px;margin-bottom:10px">📭</div>
+        Belum ada dokumen.<br>Upload materi kuliah dulu!
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('qa', this)">💬 Tanya Jawab</button>
+      <button class="tab-btn" onclick="switchTab('summary', this)">📝 Ringkasan Otomatis</button>
+    </div>
+
+    <div class="tab-panel active" id="panel-qa">
+      <div class="chat-container" id="chatContainer">
+        <div class="welcome-msg" id="welcomeMsg">
+          <div class="welcome-icon">🤖</div>
+          <h3>Halo! Saya siap membantu</h3>
+          <p>Upload dokumen materi kuliah di sidebar, pilih dokumen, lalu ajukan pertanyaan!</p>
+          <div class="example-questions">
+            <div class="example-q" onclick="setQuestion(this.textContent)">Jelaskan konsep utama dokumen ini</div>
+            <div class="example-q" onclick="setQuestion(this.textContent)">Apa perbedaan antara supervised dan unsupervised learning?</div>
+            <div class="example-q" onclick="setQuestion(this.textContent)">Buat rangkuman poin-poin penting</div>
+            <div class="example-q" onclick="setQuestion(this.textContent)">Berikan contoh soal dari materi ini</div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <div class="input-wrapper">
+          <textarea class="chat-input" id="questionInput" placeholder="Tulis pertanyaanmu di sini... (Enter untuk kirim, Shift+Enter untuk baris baru)" rows="1"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendQuestion()" title="Kirim">➤</button>
+        </div>
+        <div class="input-hint">💡 Pilih dokumen di sidebar agar AI menjawab berdasarkan materi yang relevan</div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-summary">
+      <div class="summary-panel">
+        <div class="summary-config">
+          <div class="config-title">⚙️ Konfigurasi Ringkasan</div>
+          <div class="style-selector">
+            <div class="style-btn active" data-style="brief" onclick="selectStyle(this)">
+              <div class="s-icon">⚡</div><div class="s-label">Singkat</div><div class="s-desc">3-5 kalimat</div>
+            </div>
+            <div class="style-btn" data-style="detailed" onclick="selectStyle(this)">
+              <div class="s-icon">📖</div><div class="s-label">Lengkap</div><div class="s-desc">Komprehensif</div>
+            </div>
+            <div class="style-btn" data-style="bullet" onclick="selectStyle(this)">
+              <div class="s-icon">📋</div><div class="s-label">Poin-poin</div><div class="s-desc">Terstruktur</div>
+            </div>
+          </div>
+          <div class="doc-selector-sum">
+            <div class="ds-label">Pilih dokumen untuk dirangkum:</div>
+            <div class="doc-select-list" id="summaryDocList">
+              <div style="font-size:0.8rem;color:var(--muted);padding:8px">Belum ada dokumen. Upload materi dulu!</div>
+            </div>
+          </div>
+          <button class="sum-btn" id="summarizeBtn" onclick="generateSummary()">✨ Buat Ringkasan</button>
+        </div>
+        <div class="summary-result" id="summaryResult" style="display:none">
+          <div class="sum-header">
+            <span style="font-size:18px">📄</span>
+            <h3 id="sumFilename">Ringkasan</h3>
+            <span class="sum-badge" id="sumBadge">Brief</span>
+          </div>
+          <div class="sum-body" id="sumBody"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const API_BASE = "http://localhost:5000/api";
+let documents = [];
+let selectedDocIds = new Set();
+let selectedStyle = "brief";
+let isLoading = false;
+
+document.addEventListener("DOMContentLoaded", () => {
+  setupUploadZone();
+  setupChatInput();
+  loadDocuments();
+});
+
+async function loadDocuments() {
+  try {
+    const res = await fetch(`${API_BASE}/documents`);
+    const data = await res.json();
+    documents = data.documents || [];
+    selectedDocIds = new Set();
+    renderDocList();
+  } catch { }
+}
+
+function setupUploadZone() {
+  const zone = document.getElementById("uploadZone");
+  const input = document.getElementById("fileInput");
+  zone.addEventListener("click", (e) => { if (e.target !== input) input.click(); });
+  input.addEventListener("change", (e) => { Array.from(e.target.files).forEach(uploadFile); input.value = ""; });
+  zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("drag-over"); });
+  zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+  zone.addEventListener("drop", (e) => { e.preventDefault(); zone.classList.remove("drag-over"); Array.from(e.dataTransfer.files).forEach(uploadFile); });
+}
+
+async function uploadFile(file) {
+  const allowed = [".pdf", ".pptx", ".ppt", ".txt", ".md"];
+  const ext = "." + file.name.split(".").pop().toLowerCase();
+  if (!allowed.includes(ext)) { showToast(`Format ${ext} tidak didukung`, "error"); return; }
+  const progressEl = document.getElementById("uploadProgress");
+  const statusEl = document.getElementById("uploadStatus");
+  const barEl = document.getElementById("progressBar");
+  progressEl.style.display = "block";
+  statusEl.textContent = `Mengupload ${file.name}...`;
+  barEl.style.width = "40%";
+  const formData = new FormData();
+  formData.append("file", file);
+  try {
+    barEl.style.width = "70%";
+    const res = await fetch(`${API_BASE}/upload`, { method: "POST", body: formData });
+    const data = await res.json();
+    barEl.style.width = "100%";
+    if (!res.ok) throw new Error(data.error || "Upload gagal");
+    showToast(`✅ ${file.name} berhasil diupload (${data.chunk_count} bagian)`, "success");
+    documents.push({ doc_id: data.doc_id, filename: data.filename, chunk_count: data.chunk_count });
+    renderDocList();
+  } catch (err) {
+    showToast(`❌ ${err.message}`, "error");
+  } finally {
+    setTimeout(() => { progressEl.style.display = "none"; barEl.style.width = "0%"; }, 800);
+  }
+}
+
+function getDocIcon(filename) {
+  const ext = filename.split(".").pop().toLowerCase();
+  if (ext === "pdf") return "📕";
+  if (["pptx","ppt"].includes(ext)) return "📊";
+  return "📄";
+}
+
+function renderDocList() {
+  const listEl = document.getElementById("docList");
+  const countBadge = document.getElementById("docCountBadge");
+  countBadge.textContent = documents.length;
+  listEl.innerHTML = "";
+  if (documents.length === 0) {
+    const emptyEl = document.createElement("div");
+    emptyEl.className = "empty-docs";
+    emptyEl.innerHTML = `<div style="font-size:30px;margin-bottom:10px">📭</div>Belum ada dokumen.<br>Upload materi kuliah dulu!`;
+    listEl.appendChild(emptyEl);
+    renderSummaryDocList();
+    return;
+  }
+  documents.forEach(doc => {
+    const isSelected = selectedDocIds.has(doc.doc_id);
+    const item = document.createElement("div");
+    item.className = `doc-item${isSelected ? " selected" : ""}`;
+    item.dataset.id = doc.doc_id;
+    item.innerHTML = `
+      <div class="doc-checkbox">${isSelected ? "✓" : ""}</div>
+      <div class="doc-icon">${getDocIcon(doc.filename)}</div>
+      <div class="doc-info">
+        <div class="doc-name" title="${doc.filename}">${doc.filename}</div>
+        <div class="doc-meta">${doc.chunk_count} bagian</div>
+      </div>
+      <button class="doc-del" data-id="${doc.doc_id}" title="Hapus">🗑</button>
+    `;
+    const delBtn = item.querySelector(".doc-del");
+    delBtn.addEventListener("click", function(e) { e.stopPropagation(); e.preventDefault(); deleteDoc(this.dataset.id); });
+    item.addEventListener("click", function(e) { if (e.target.closest(".doc-del")) return; toggleDocSelection(doc.doc_id); });
+    listEl.appendChild(item);
+  });
+  renderSummaryDocList();
+}
+
+function toggleDocSelection(docId) {
+  if (selectedDocIds.has(docId)) { selectedDocIds.delete(docId); } else { selectedDocIds.add(docId); }
+  renderDocList();
+}
+
+function selectAllDocs() {
+  if (selectedDocIds.size === documents.length && documents.length > 0) { selectedDocIds.clear(); }
+  else { documents.forEach(d => selectedDocIds.add(d.doc_id)); }
+  renderDocList();
+}
+
+async function deleteDoc(docId) {
+  try {
+    const res = await fetch(`${API_BASE}/delete/${docId}`, { method: "DELETE" });
+    if (!res.ok) throw new Error("Gagal hapus");
+    documents = documents.filter(d => d.doc_id !== docId);
+    selectedDocIds.delete(docId);
+    renderDocList();
+    showToast("🗑 Dokumen dihapus", "info");
+  } catch { showToast("❌ Gagal menghapus dokumen", "error"); }
+}
+
+function renderSummaryDocList() {
+  const el = document.getElementById("summaryDocList");
+  if (documents.length === 0) { el.innerHTML = `<div style="font-size:0.8rem;color:var(--muted);padding:8px">Belum ada dokumen. Upload materi dulu!</div>`; return; }
+  el.innerHTML = documents.map((doc, i) => `
+    <label class="doc-sel-item">
+      <input type="radio" name="sumDoc" value="${doc.doc_id}" ${i === 0 ? "checked" : ""}>
+      <span>${getDocIcon(doc.filename)}</span>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${doc.filename}</span>
+    </label>
+  `).join("");
+}
+
+function setupChatInput() {
+  const input = document.getElementById("questionInput");
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendQuestion(); } });
+  input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 120) + "px"; });
+}
+
+function setQuestion(text) { document.getElementById("questionInput").value = text; document.getElementById("questionInput").focus(); }
+
+async function sendQuestion() {
+  if (isLoading) return;
+  const input = document.getElementById("questionInput");
+  const question = input.value.trim();
+  if (!question) return;
+  if (selectedDocIds.size === 0) { showToast("⚠️ Pilih minimal satu dokumen di sidebar!", "error"); return; }
+  const welcome = document.getElementById("welcomeMsg");
+  if (welcome) welcome.style.display = "none";
+  appendMessage("user", question);
+  input.value = ""; input.style.height = "auto";
+  isLoading = true;
+  document.getElementById("sendBtn").disabled = true;
+  const typingEl = appendTyping();
+  try {
+    const res = await fetch(`${API_BASE}/ask`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, doc_ids: Array.from(selectedDocIds), language: "id" })
+    });
+    const data = await res.json();
+    typingEl.remove();
+    if (!res.ok) throw new Error(data.error || "Gagal mendapat jawaban");
+    appendMessage("ai", data.answer, data.sources);
+  } catch (err) {
+    typingEl.remove();
+    appendMessage("ai", `❌ **Error:** ${err.message}\n\nPastikan server backend berjalan di port 5000.`);
+  } finally {
+    isLoading = false;
+    document.getElementById("sendBtn").disabled = false;
+  }
+}
+
+function appendMessage(role, text, sources = []) {
+  const container = document.getElementById("chatContainer");
+  const msg = document.createElement("div");
+  msg.className = `message ${role}`;
+  let sourcesHtml = sources && sources.length > 0 ? `<div class="msg-sources">📎 Sumber: <span>${sources.join(", ")}</span></div>` : "";
+  msg.innerHTML = `<div class="msg-avatar">${role === "user" ? "👤" : "🤖"}</div><div class="msg-bubble">${formatMarkdown(text)}${sourcesHtml}</div>`;
+  container.appendChild(msg);
+  container.scrollTop = container.scrollHeight;
+  return msg;
+}
+
+function appendTyping() {
+  const container = document.getElementById("chatContainer");
+  const el = document.createElement("div");
+  el.className = "message ai";
+  el.innerHTML = `<div class="msg-avatar">🤖</div><div class="msg-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  container.appendChild(el);
+  container.scrollTop = container.scrollHeight;
+  return el;
+}
+
+function formatMarkdown(text) {
+  return text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\*(.*?)\*/g, "<em>$1</em>").replace(/\n/g, "<br>");
+}
+
+function selectStyle(el) {
+  document.querySelectorAll(".style-btn").forEach(b => b.classList.remove("active"));
+  el.classList.add("active");
+  selectedStyle = el.dataset.style;
+}
+
+async function generateSummary() {
+  const radio = document.querySelector('input[name="sumDoc"]:checked');
+  if (!radio) { showToast("⚠️ Pilih dokumen yang akan dirangkum", "error"); return; }
+  const docId = radio.value;
+  const btn = document.getElementById("summarizeBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Membuat ringkasan...`;
+  try {
+    const res = await fetch(`${API_BASE}/summarize`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ doc_id: docId, style: selectedStyle }) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Gagal membuat ringkasan");
+    const styleLabels = { brief: "Singkat", detailed: "Lengkap", bullet: "Poin-poin" };
+    document.getElementById("sumFilename").textContent = data.filename;
+    document.getElementById("sumBadge").textContent = styleLabels[data.style] || data.style;
+    document.getElementById("sumBody").innerHTML = formatMarkdown(data.summary);
+    document.getElementById("summaryResult").style.display = "block";
+    showToast("✅ Ringkasan berhasil dibuat!", "success");
+  } catch (err) {
+    showToast(`❌ ${err.message}`, "error");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = "✨ Buat Ringkasan";
+  }
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(`panel-${name}`).classList.add("active");
+}
+
+function showToast(msg, type = "info") {
+  const old = document.querySelector(".toast");
+  if (old) old.remove();
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+</script>
+</body>
+</html>
